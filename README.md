@@ -32,7 +32,7 @@ Multe persoane cumpără articole vestimentare fără a evalua suficient utilita
 
 ---
 
-## AI: două providere, aceeași interfață
+## AI: trei providere, aceeași interfață
 
 Clientul AI activ se alege prin `fashionwise.ai.provider` (sau variabila `AI_PROVIDER` din `.env`):
 
@@ -40,8 +40,9 @@ Clientul AI activ se alege prin `fashionwise.ai.provider` (sau variabila `AI_PRO
 |---|---|---|---|---|
 | **Google Gemini** (implicit) | `gemini` | `gemini-2.5-flash` | `GEMINI_API_KEY` | ✔ |
 | **OpenCode** | `opencode` | `glm-5.3-flash` | `OPENCODE_API_KEY` | ✔ (multimodal) |
+| **Groq** | `groq` | `llama-3.3-70b-versatile` (+ `meta-llama/llama-4-scout-17b-16e-instruct` pentru imagini) | `GROQ_API_KEY` | ✔ (model vision separat) |
 
-Ambele implementează interfața `AiClient` — restul aplicației (consultant, analiză imagini) nu știe ce provider rulează. Când AI-ul nu e configurat sau eșuează, consultantul cade automat pe reguli locale deterministe.
+Toate implementează interfața `AiClient` (OpenCode și Groq partajează clasa de bază `OpenAiCompatibleAiClient` — ambele API-uri sunt compatibile OpenAI), deci restul aplicației (consultant, analiză imagini) nu știe ce provider rulează. Când AI-ul nu e configurat sau eșuează, consultantul cade automat pe reguli locale deterministe.
 
 ```bash
 # comută pe OpenCode / GLM-5.3-Flash
@@ -61,6 +62,7 @@ flowchart LR
     Services --> Storage[("Stocare locală imagini<br/>uploads/")]
     Services -->|provider: gemini| Gemini["Google Gemini API<br/>Text & Vision"]
     Services -->|provider: opencode| OCode["OpenCode Inference<br/>GLM-5.3-Flash (OpenAI-compatible)"]
+    Services -->|provider: groq| Groq["Groq API<br/>Llama 3.3 / Llama 4 Scout"]
     Repos --> DB[("MySQL 8.4<br/>Docker")]
 ```
 
@@ -204,13 +206,13 @@ sequenceDiagram
     ├── main
     │   ├── java/ro/fashionwise
     │   │   ├── FashionWiseApplication.java    # Punct de intrare Spring Boot
-    │   │   ├── config/                        # Configurări (GeminiProperties, OpenCodeProperties, WebConfig, DemoDataLoader)
+    │   │   ├── config/                        # Configurări (Gemini/OpenCode/Groq properties, WebConfig, DemoDataLoader)
     │   │   ├── controller/                    # Controllere Spring MVC (Home, Wardrobe, Budget, Statistics, Advisor)
     │   │   ├── dto/                           # Formulare (mutabile, validări Jakarta) + DTO-uri statistici/AI
     │   │   ├── exception/                     # ResourceNotFoundException + GlobalExceptionHandler (404/500)
     │   │   ├── model/                         # Entități JPA (User, ClothingItem, Purchase, WearRecord, Budget)
     │   │   ├── repository/                    # Interfețe Spring Data JPA (+ interogări agregate)
-    │   │   ├── service/                       # Business: garderobă, purtări, buget, statistici, imagini, AiClient (Gemini / OpenCode-GLM), advisor, similaritate
+    │   │   ├── service/                       # Business + AiClient: Gemini, OpenCode-GLM, Groq, advisor, similaritate
     │   │   └── util/                          # Utilitare (etichete perioade în română)
     │   └── resources
     │       ├── application.properties         # Configurație implicită (MySQL + Gemini + upload)

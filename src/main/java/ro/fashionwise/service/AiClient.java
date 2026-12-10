@@ -3,12 +3,14 @@ package ro.fashionwise.service;
 import java.util.Optional;
 
 /**
- * Abstracția comună a clienților AI ai aplicației. Două implementări active prin
+ * Abstracția comună a clienților AI ai aplicației. Trei implementări, selectabile prin
  * proprietatea {@code fashionwise.ai.provider}:
  * <ul>
  *   <li>{@code gemini} (implicit) — {@link GeminiService}, Google Gemini API;</li>
  *   <li>{@code opencode} — {@link OpenCodeService}, inferența OpenCode (ex. GLM-5.3-Flash)
- *       prin endpoint-ul compatibil OpenAI.</li>
+ *       prin endpoint-ul compatibil OpenAI;</li>
+ *   <li>{@code groq} — {@link GroqService}, inferența Groq (modele Llama) prin endpoint-ul
+ *       compatibil OpenAI.</li>
  * </ul>
  *
  * <p>Metodele {@code try*} returnează {@link Optional#empty()} pentru orice problemă
