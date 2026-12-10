@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>FashionWise — Asistent inteligent pentru cumpărături vestimentare</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<section class="hero">
+			<span class="badge">Status: Work in Progress</span>
+			<h1>Asistent inteligent pentru cumpărături vestimentare</h1>
+			<p>
+				Monitorizează articolele din garderobă, calculează costul per purtare (Cost Per Wear),
+				ține sub control bugetul și primește recomandări personalizate prin Google Gemini AI.
+			</p>
+			<div class="hero-actions">
+				<a class="btn btn-primary" th:href="@{/wardrobe/new}">+ Adaugă un articol</a>
+				<a class="btn" th:href="@{/wardrobe}">Vezi garderoba</a>
+			</div>
+		</section>
+
+		<section class="stats-grid">
+			<article class="card">
+				<span class="card-label">Articole în garderobă</span>
+				<strong class="card-value" th:text="${itemCount}">0</strong>
+			</article>
+			<article class="card">
+				<span class="card-label">Purtări înregistrate</span>
+				<strong class="card-value" th:text="${wearCount}">0</strong>
+			</article>
+			<article class="card">
+				<span class="card-label">Cheltuieli luna curentă</span>
+				<strong class="card-value"><span th:text="${#numbers.formatDecimal(monthlySpent, 1, 2, 'COMMA')}">0.00</span> RON</strong>
+			</article>
+			<article class="card">
+				<span class="card-label">Cheltuieli totale</span>
+				<strong class="card-value"><span th:text="${#numbers.formatDecimal(totalSpent, 1, 2, 'COMMA')}">0.00</span> RON</strong>
+			</article>
+			<article class="card">
+				<span class="card-label">Google Gemini AI</span>
+				<strong class="card-value" th:text="${aiConfigured} ? 'Conectat' : 'Neconfigurat'">Neconfigurat</strong>
+			</article>
+		</section>
+
+		<section class="card">
+			<div class="budget-dashboard">
+				<div>
+					<span class="card-label">Buget luna curentă</span>
+					<strong class="card-value" th:if="${budgetSummary.hasBudget}"
+						th:text="${#numbers.formatDecimal(budgetSummary.spent, 1, 2, 'COMMA')} + ' / ' + ${#numbers.formatDecimal(budgetSummary.limit, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+					<strong class="card-value" th:if="${not budgetSummary.hasBudget}">Nesetat</strong>
+					<span class="muted" th:if="${not budgetSummary.hasBudget}">stabilește o limită din pagina de buget</span>
+				</div>
+				<div class="progress" th:if="${budgetSummary.hasBudget}">
+					<div class="progress-fill"
+						th:classappend="${budgetSummary.exceeded ? 'danger' : (budgetSummary.percentUsed >= 80 ? 'warn' : '')}"
+						th:style="'width:' + ${budgetSummary.percentUsed > 100 ? 100 : budgetSummary.percentUsed} + '%'"></div>
+				</div>
+				<a class="btn" th:href="@{/budget}">Gestionează bugetul</a>
+			</div>
+		</section>
+
+		<section class="modules">
+			<h2>Module disponibile</h2>
+			<div class="module-grid">
+				<div class="module-card">
+					<h3>Garderobă &amp; Purtări</h3>
+					<p>Gestionează articolele, înregistrează purtări și urmărește automat Cost Per Wear.</p>
+					<a th:href="@{/wardrobe}">Deschide garderoba →</a>
+				</div>
+				<div class="module-card">
+					<h3>Buget &amp; Statistici</h3>
+					<p>Setează buget lunar și analizează cheltuielile pe luni și pe categorii.</p>
+					<a th:href="@{/budget}">Vezi bugetul →</a>
+				</div>
+				<div class="module-card">
+					<h3>AI Gemini (Text + Vision)</h3>
+					<p>Recomandări înainte de cumpărare și analiză de imagini — în dezvoltare.</p>
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

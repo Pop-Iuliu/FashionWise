@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>FashionWise — fragmente</title>
+</head>
+<body>
+	<!-- Bară de navigare partajată; `active` = cheia secțiunii activă -->
+	<nav class="navbar" th:fragment="navbar(active)">
+		<div class="container nav-inner">
+			<a class="brand" th:href="@{/}">FashionWise</a>
+			<nav class="nav-links">
+				<a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+				<a th:href="@{/wardrobe}" th:classappend="${active == 'wardrobe'} ? 'active'">Garderobă</a>
+				<a th:href="@{/budget}" th:classappend="${active == 'budget'} ? 'active'">Buget</a>
+				<a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'active'">Statistici</a>
+				<a th:href="@{/advisor}" th:classappend="${active == 'advisor'} ? 'active'">Consultant AI</a>
+			</nav>
+		</div>
+	</nav>
+
+	<!-- Mesaje flash (succes / eroare) afișate după redirect -->
+	<div class="container" th:fragment="flash">
+		<div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+		<div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+	</div>
+</body>
+</html>

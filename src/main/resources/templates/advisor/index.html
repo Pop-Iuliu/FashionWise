@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Consultant AI — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('advisor')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<div>
+				<h1>Consultant AI — „Merită să cumpăr?”</h1>
+				<p class="muted">Descrie articolul pe care vrei să-l cumperi și primești o recomandare bazată pe bugetul și garderoba ta reală.</p>
+			</div>
+			<a class="btn" th:href="@{/advisor/image}">Verifică după poză →</a>
+		</header>
+
+		<section class="card form-card">
+			<form method="post" th:action="@{/advisor/evaluate}" th:object="${purchaseAdviceForm}">
+				<div class="form-grid">
+					<label class="field">
+						<span>Denumire *</span>
+						<input type="text" th:field="*{name}" placeholder="ex. Blugi slim">
+						<small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+					</label>
+					<label class="field">
+						<span>Categorie *</span>
+						<input type="text" th:field="*{category}" placeholder="ex. Pantaloni">
+						<small class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></small>
+					</label>
+					<label class="field">
+						<span>Preț estimat (RON) *</span>
+						<input type="number" step="0.01" min="0" th:field="*{estimatedPrice}" placeholder="ex. 320">
+						<small class="field-error" th:if="${#fields.hasErrors('estimatedPrice')}" th:errors="*{estimatedPrice}"></small>
+					</label>
+					<label class="field">
+						<span>Culoare</span>
+						<input type="text" th:field="*{color}" placeholder="ex. Albastru">
+					</label>
+					<label class="field">
+						<span>Stil</span>
+						<input type="text" th:field="*{style}" placeholder="ex. Casual">
+					</label>
+					<label class="field field-wide">
+						<span>Notițe</span>
+						<textarea th:field="*{notes}" rows="2" placeholder="De ce vrei articolul? (opțional)"></textarea>
+					</label>
+				</div>
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary">Cere recomandarea</button>
+				</div>
+			</form>
+		</section>
+
+		<section class="card" th:if="${advice != null}">
+			<h2>Recomandarea pentru „<span th:text="${purchaseAdviceForm.name}"></span>”</h2>
+
+			<div class="verdict" th:with="v=${advice.verdict}">
+				<span class="verdict-badge"
+					th:classappend="${v == 'EVITĂ'} ? 'danger' : (${v == 'RECOMANDAT'} ? 'success' : 'warn')"
+					th:text="${v}">ANALIZEAZĂ</span>
+				<span class="muted" th:text="'sursa: ' + ${advice.source == 'gemini' ? 'Google Gemini AI' : 'reguli locale (fallback)'}">sursa</span>
+			</div>
+
+			<p class="explanation" th:text="${advice.explanation}">explicație</p>
+
+			<div class="budget-numbers">
+				<div class="budget-number">
+					<span class="card-label">Buget rămas (luna curentă)</span>
+					<strong th:if="${advice.monthlyBudgetRemaining != null}"
+						th:text="${#numbers.formatDecimal(advice.monthlyBudgetRemaining, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+					<strong th:if="${advice.monthlyBudgetRemaining == null}">Nesetat</strong>
+				</div>
+				<div class="budget-number">
+					<span class="card-label">Preț estimat</span>
+					<strong th:text="${#numbers.formatDecimal(advice.estimatedPrice, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+				</div>
+				<div class="budget-number">
+					<span class="card-label">În garderobă (aceeași categorie)</span>
+					<strong th:text="${advice.itemsInSameCategory} + ' articole'">0</strong>
+					<span class="muted" th:text="${advice.rarelyWornInSameCategory} + ' rar purtate'">0</span>
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title th:text="${item.name} + ' — FashionWise'">Articol — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('wardrobe')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<div>
+				<h1 th:text="${item.name}">Articol</h1>
+				<p class="muted">
+					<span th:text="${item.category}">Categorie</span>
+					<span th:if="${item.color}"> · <span th:text="${item.color}">Culoare</span></span>
+					<span th:if="${item.style}"> · <span th:text="${item.style}">Stil</span></span>
+				</p>
+			</div>
+			<div class="header-actions">
+				<a class="btn" th:href="@{/wardrobe/{id}/edit(id=${item.id})}">Editează</a>
+				<form class="inline-form confirm-delete" method="post" th:action="@{/wardrobe/{id}/delete(id=${item.id})}"
+					th:attr="data-item-name=${item.name}">
+					<button type="submit" class="btn btn-danger">Șterge</button>
+				</form>
+				<a class="btn btn-ghost" th:href="@{/wardrobe}">← Înapoi</a>
+			</div>
+		</header>
+
+		<section class="card photo-card">
+			<img th:if="${item.imagePath}" class="item-photo" th:src="@{/uploads/{f}(f=${item.imagePath})}"
+				th:alt="'Poza articolului ' + ${item.name}">
+			<p class="muted" th:if="${item.imagePath == null}">
+				Acest articol nu are încă o poză — o poți adăuga din formularul de editare.
+			</p>
+		</section>
+
+		<section class="stats-grid">
+			<article class="card">
+				<span class="card-label">Preț de achiziție</span>
+				<strong class="card-value" th:text="${#numbers.formatDecimal(item.purchase.price, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+				<span class="muted" th:if="${item.purchase.store}" th:text="'cumpărat din ' + ${item.purchase.store}">magazin</span>
+			</article>
+			<article class="card">
+				<span class="card-label">Purtări înregistrate</span>
+				<strong class="card-value" th:text="${item.wearCount}">0</strong>
+			</article>
+			<article class="card">
+				<span class="card-label">Cost per purtare</span>
+				<strong class="card-value" th:text="${#numbers.formatDecimal(item.costPerWear, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+				<span class="muted" th:if="${item.wearCount == 0}">scade după prima purtare</span>
+			</article>
+			<article class="card">
+				<span class="card-label">Data achiziției</span>
+				<strong class="card-value" th:text="${#temporals.format(item.purchase.purchaseDate, 'dd.MM.yyyy')}">01.01.2026</strong>
+			</article>
+		</section>
+
+		<div th:if="${item.notes}" class="card notes-card">
+			<span class="card-label">Notițe</span>
+			<p th:text="${item.notes}">notițe</p>
+		</div>
+
+		<section class="card">
+			<h2>Înregistrează o purtare</h2>
+			<form method="post" th:action="@{/wardrobe/{id}/wears(id=${item.id})}" th:object="${wearForm}"
+				class="wear-form">
+				<label class="field">
+					<span>Data (gol = azi)</span>
+					<input type="date" th:field="*{date}">
+				</label>
+				<label class="field field-grow">
+					<span>Notițe (opțional)</span>
+					<input type="text" th:field="*{notes}" placeholder="ex. întâlnire de serviciu">
+				</label>
+				<button type="submit" class="btn btn-primary">+1 purtare</button>
+			</form>
+		</section>
+
+		<section class="card table-card">
+			<h2>Istoric purtări</h2>
+			<p class="muted" th:if="${#lists.isEmpty(wearHistory)}">Acest articol nu a fost purtat încă.</p>
+			<table class="table" th:if="${not #lists.isEmpty(wearHistory)}">
+				<thead>
+					<tr>
+						<th>Data</th>
+						<th>Notițe</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="wear : ${wearHistory}">
+						<td th:text="${#temporals.format(wear.wornDate, 'dd.MM.yyyy')}">01.01.2026</td>
+						<td th:text="${wear.notes}">notițe</td>
+						<td class="actions-cell">
+							<form class="inline-form" method="post"
+								th:action="@{/wardrobe/{id}/wears/{wearId}/delete(id=${item.id}, wearId=${wear.id})}">
+								<button type="submit" class="btn btn-small btn-danger">Șterge</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+	</main>
+	<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

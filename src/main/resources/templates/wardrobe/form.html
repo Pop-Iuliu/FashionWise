@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title th:text="${clothingItemForm.id != null} ? 'Editează articol — FashionWise' : 'Articol nou — FashionWise'">Articol — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('wardrobe')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<h1 th:text="${clothingItemForm.id != null} ? 'Editează articolul' : 'Adaugă articol nou'">Adaugă articol</h1>
+		</header>
+
+		<section class="card form-card">
+			<img th:if="${currentImagePath}" class="form-preview"
+				th:src="@{/uploads/{f}(f=${currentImagePath})}" alt="Imaginea actuală a articolului">
+			<form method="post" enctype="multipart/form-data"
+				th:action="${clothingItemForm.id != null} ? @{/wardrobe/{id}(id=${clothingItemForm.id})} : @{/wardrobe}"
+				th:object="${clothingItemForm}">
+				<input type="hidden" th:field="*{id}">
+
+				<div class="form-grid">
+					<label class="field">
+						<span>Denumire *</span>
+						<input type="text" th:field="*{name}" placeholder="ex. Blugi drepți">
+						<small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+					</label>
+
+					<label class="field">
+						<span>Categorie *</span>
+						<input type="text" th:field="*{category}" list="category-options" placeholder="ex. Pantaloni">
+						<datalist id="category-options">
+							<option th:each="cat : ${categories}" th:value="${cat}"></option>
+						</datalist>
+						<small class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></small>
+					</label>
+
+					<label class="field">
+						<span>Preț (RON) *</span>
+						<input type="number" step="0.01" min="0" th:field="*{price}" placeholder="ex. 249.99">
+						<small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
+					</label>
+
+					<label class="field">
+						<span>Data achiziției *</span>
+						<input type="date" th:field="*{purchaseDate}">
+						<small class="field-error" th:if="${#fields.hasErrors('purchaseDate')}" th:errors="*{purchaseDate}"></small>
+					</label>
+
+					<label class="field">
+						<span>Culoare</span>
+						<input type="text" th:field="*{color}" placeholder="ex. Albastru">
+					</label>
+
+					<label class="field">
+						<span>Stil</span>
+						<input type="text" th:field="*{style}" placeholder="ex. Casual">
+					</label>
+
+					<label class="field">
+						<span>Magazin</span>
+						<input type="text" th:field="*{store}" placeholder="ex. Zara">
+					</label>
+
+					<label class="field field-wide">
+						<span>Notițe</span>
+						<textarea th:field="*{notes}" rows="2" placeholder="Detalii suplimentare (opțional)"></textarea>
+					</label>
+
+					<label class="field field-wide">
+						<span>Poză articol</span>
+						<input type="file" th:field="*{image}" accept="image/jpeg,image/png,image/webp">
+						<small class="muted" th:if="${currentImagePath}">Părăsește gol pentru a păstra imaginea actuală.</small>
+						<small class="muted" th:unless="${currentImagePath}">Format acceptat: JPEG, PNG sau WebP (opțional).</small>
+						<small class="field-error" th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></small>
+					</label>
+				</div>
+
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary"
+						th:text="${clothingItemForm.id != null} ? 'Salvează modificările' : 'Adaugă în garderobă'">Salvează</button>
+					<a class="btn btn-ghost" th:href="@{/wardrobe}">Anulează</a>
+				</div>
+			</form>
+		</section>
+	</main>
+</body>
+</html>

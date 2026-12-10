@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Verifică după poză — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('advisor')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<div>
+				<h1>Verifică articolul după poză</h1>
+				<p class="muted">Încarcă poza articolului pe care vrei să-l cumperi: AI-ul identifică tipul, culoarea și stilul,
+					apoi îți arată dacă ai deja ceva asemănător în garderobă.</p>
+			</div>
+			<a class="btn" th:href="@{/advisor}">← Consultant text</a>
+		</header>
+
+		<div class="alert alert-warn" th:if="${aiConfigured != true}">
+			Google Gemini API nu este configurat (lipsește GEMINI_API_KEY). Analiza de imagine nu poate rula.
+		</div>
+
+		<section class="card form-card">
+			<form method="post" enctype="multipart/form-data" th:action="@{/advisor/image}">
+				<label class="field">
+					<span>Poza articolului dorit</span>
+					<input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+				</label>
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary">Analizează poza</button>
+				</div>
+			</form>
+		</section>
+
+		<section class="card" th:if="${result != null}">
+			<h2>Rezultatul analizei</h2>
+
+			<div class="alert" th:if="${not result.aiGenerated}">
+				Analiza AI nu a putut fi realizată acum. Încearcă din nou mai târziu sau descrie articolul manual în consultant.
+			</div>
+
+			<div th:if="${result.aiGenerated}">
+				<div class="budget-numbers">
+					<div class="budget-number">
+						<span class="card-label">Tip detectat</span>
+						<strong th:text="${result.category}">—</strong>
+					</div>
+					<div class="budget-number">
+						<span class="card-label">Culoare</span>
+						<strong th:text="${result.color ?: '—'}">—</strong>
+					</div>
+					<div class="budget-number">
+						<span class="card-label">Stil</span>
+						<strong th:text="${result.style ?: '—'}">—</strong>
+					</div>
+				</div>
+				<p class="muted" th:if="${result.description}" th:text="${result.description}">descriere</p>
+
+				<div class="form-actions">
+					<a class="btn" th:href="@{/advisor(category=${result.category}, color=${result.color}, style=${result.style})}">
+						Trimite către Verifică achiziția →</a>
+					<a class="btn" th:href="@{/wardrobe/new(category=${result.category}, color=${result.color}, style=${result.style})}">
+						+ Adaugă în garderobă</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="card table-card" th:if="${similarItems != null}">
+			<h2>Articole similare din garderoba ta</h2>
+			<p class="muted" th:if="${#lists.isEmpty(similarItems)}">Nu am găsit articole similare — pare o achiziție care completează garderoba.</p>
+			<table class="table" th:if="${not #lists.isEmpty(similarItems)}">
+				<thead>
+					<tr>
+						<th>Articol</th>
+						<th>Categorie</th>
+						<th>Culoare / Stil</th>
+						<th>Purtări</th>
+						<th>Similaritate</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="match : ${similarItems}">
+						<td>
+							<a class="item-link" th:href="@{/wardrobe/{id}(id=${match.item.id})}" th:text="${match.item.name}">Articol</a>
+							<span class="badge badge-warn" th:if="${match.item.rarelyWorn}">Rar purtat</span>
+						</td>
+						<td th:text="${match.item.category}">Categorie</td>
+						<td th:text="${match.item.color} + ' / ' + ${match.item.style ?: '—'}">—</td>
+						<td th:text="${match.item.wearCount}">0</td>
+						<td>
+							<strong th:text="${match.similarityScore} + '%'">0%</strong>
+							<span class="muted" th:text="${#strings.listJoin(match.matchedAttributes, ', ')}">atribute</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<div class="alert alert-warn" th:if="${not #lists.isEmpty(similarItems)}">
+				Atenție: ai deja articole asemănătoare. Verifică-le înainte de a cumpăra ceva la fel.
+			</div>
+		</section>
+	</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Eroare — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+	<main class="container">
+		<section class="card empty-state" style="margin-top:3rem;">
+			<h1>500 — Ceva n-a mers bine</h1>
+			<p th:text="${message != null} ? ${message} : 'A apărut o eroare neașteptată. Încearcă din nou.'">Eroare neașteptată.</p>
+			<a class="btn btn-primary" th:href="@{/}">← Înapoi la Dashboard</a>
+		</section>
+	</main>
+</body>
+</html>

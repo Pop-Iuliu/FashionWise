@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Garderobă — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('wardrobe')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<div>
+				<h1>Garderoba mea</h1>
+				<p class="muted" th:text="${#lists.size(items)} + ' articole afișate'">0 articole afișate</p>
+			</div>
+			<a class="btn btn-primary" th:href="@{/wardrobe/new}">+ Adaugă articol</a>
+		</header>
+
+		<section class="filters card">
+			<form method="get" th:action="@{/wardrobe}" class="filters-form">
+				<label>
+					<span>Categorie</span>
+					<select name="category" th:value="${selectedCategory}">
+						<option value="">Toate</option>
+						<option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"
+							th:selected="${cat == selectedCategory}">Pantaloni</option>
+					</select>
+				</label>
+				<label>
+					<span>Sortare</span>
+					<select name="sort">
+						<option value="name_asc" th:selected="${selectedSort == 'name_asc'}">Nume (A-Z)</option>
+						<option value="cpw_desc" th:selected="${selectedSort == 'cpw_desc'}">Cost / purtare (desc)</option>
+						<option value="wears_asc" th:selected="${selectedSort == 'wears_asc'}">Număr purtări (crescător)</option>
+						<option value="date_desc" th:selected="${selectedSort == 'date_desc'}">Data achiziției (recent)</option>
+					</select>
+				</label>
+				<label class="checkbox-label">
+					<input type="checkbox" name="rarelyWorn" value="true" th:checked="${rarelyWorn}">
+					<span>Doar rar purtate (≤ <span th:text="${rarelyWornThreshold}">2</span> purtări)</span>
+				</label>
+				<button type="submit" class="btn">Filtrează</button>
+				<a class="btn btn-ghost" th:href="@{/wardrobe}">Resetează</a>
+			</form>
+		</section>
+
+		<section th:if="${#lists.isEmpty(items)}" class="card empty-state">
+			<h2>Nu există articole de afișat</h2>
+			<p>Adaugă primul articol în garderobă sau schimbă filtrele aplicate.</p>
+			<a class="btn btn-primary" th:href="@{/wardrobe/new}">+ Adaugă articol</a>
+		</section>
+
+		<section th:if="${not #lists.isEmpty(items)}" class="card table-card">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>Poză</th>
+						<th>Articol</th>
+						<th>Categorie</th>
+						<th>Preț</th>
+						<th>Data</th>
+						<th>Purtări</th>
+						<th>Cost / purtare</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="item : ${items}">
+						<td>
+							<img th:if="${item.imagePath}" class="thumb" th:src="@{/uploads/{f}(f=${item.imagePath})}"
+								alt="">
+							<span th:if="${item.imagePath == null}" class="muted">—</span>
+						</td>
+						<td>
+							<a class="item-link" th:href="@{/wardrobe/{id}(id=${item.id})}" th:text="${item.name}">Articol</a>
+							<span class="badge badge-warn" th:if="${item.rarelyWorn}">Rar purtat</span>
+						</td>
+						<td th:text="${item.category}">Categorie</td>
+						<td th:text="${#numbers.formatDecimal(item.purchase.price, 1, 2, 'COMMA')} + ' RON'">0 RON</td>
+						<td th:text="${#temporals.format(item.purchase.purchaseDate, 'dd.MM.yyyy')}">01.01.2026</td>
+						<td>
+							<span th:text="${item.wearCount}">0</span>
+							<form class="inline-form" method="post"
+								th:action="@{/wardrobe/{id}/wears/quick(id=${item.id})}">
+								<button type="submit" class="btn btn-small" title="Înregistrează o purtare azi">+1 purtare</button>
+							</form>
+						</td>
+						<td class="cpw-cell" th:text="${#numbers.formatDecimal(item.costPerWear, 1, 2, 'COMMA')} + ' RON'">0 RON</td>
+						<td class="actions-cell">
+							<a class="btn btn-small btn-ghost" th:href="@{/wardrobe/{id}/edit(id=${item.id})}">Editează</a>
+							<form class="inline-form confirm-delete" method="post" th:action="@{/wardrobe/{id}/delete(id=${item.id})}"
+								th:attr="data-item-name=${item.name}">
+								<button type="submit" class="btn btn-small btn-danger">Șterge</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+	</main>
+	<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

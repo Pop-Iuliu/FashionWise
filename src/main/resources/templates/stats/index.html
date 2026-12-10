@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Statistici — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('stats')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<h1>Statistici cheltuieli</h1>
+			<form method="get" th:action="@{/stats}" class="inline-form year-switch">
+				<label>
+					<span>An </span>
+					<input type="number" name="year" th:value="${year}" min="2000" max="2100">
+				</label>
+				<button type="submit" class="btn">Afișează</button>
+			</form>
+		</header>
+
+		<section class="stats-grid">
+			<article class="card">
+				<span class="card-label" th:text="'Total cheltuieli ' + ${year}">Total</span>
+				<strong class="card-value" th:text="${#numbers.formatDecimal(yearlyTotal, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+			</article>
+			<article class="card" th:with="best=${#lists.isEmpty(mostCostEffective) ? null : mostCostEffective[0]}">
+				<span class="card-label">Cel mai bun Cost Per Wear</span>
+				<strong class="card-value" th:if="${best != null}" th:text="${#numbers.formatDecimal(best.costPerWear, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+				<strong class="card-value" th:if="${best == null}">—</strong>
+				<span class="muted" th:if="${best != null}" th:text="${best.name}">articol</span>
+			</article>
+		</section>
+
+		<section class="card table-card">
+			<h2>Cheltuieli lunare <span class="muted" th:text="'(' + ${year} + ')'"></span></h2>
+			<table class="table">
+				<thead>
+					<tr>
+						<th>Lună</th>
+						<th>Cheltuieli</th>
+						<th>Achiziții</th>
+						<th class="bar-column"></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="m : ${monthlyBreakdown}">
+						<td th:text="${monthNames[m.month - 1]} + ' ' + ${m.year}">Lună</td>
+						<td th:text="${#numbers.formatDecimal(m.totalSpent, 1, 2, 'COMMA')} + ' RON'">0 RON</td>
+						<td th:text="${m.purchaseCount}">0</td>
+						<td class="bar-column">
+							<div class="progress progress-thin">
+								<div class="progress-fill"
+									th:style="'width:' + ${maxMonthly > 0 ? m.totalSpent.doubleValue() * 100 / maxMonthly : 0} + '%'"></div>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section class="card table-card">
+			<h2>Cheltuieli pe categorii</h2>
+			<p class="muted" th:if="${#lists.isEmpty(categoryBreakdown)}">Nu există încă articole în garderobă.</p>
+			<table class="table" th:if="${not #lists.isEmpty(categoryBreakdown)}">
+				<thead>
+					<tr>
+						<th>Categorie</th>
+						<th>Articole</th>
+						<th>Total cheltuit</th>
+						<th>Cost mediu / purtare</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="row : ${categoryBreakdown}">
+						<td th:text="${row.category}">Categorie</td>
+						<td th:text="${row.itemCount}">0</td>
+						<td th:text="${#numbers.formatDecimal(row.totalSpent, 1, 2, 'COMMA')} + ' RON'">0 RON</td>
+						<td th:text="${#numbers.formatDecimal(row.averageCostPerWear, 1, 2, 'COMMA')} + ' RON'">0 RON</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+
+		<div class="two-columns">
+			<section class="card">
+				<h2>Cel mai bun raport preț/purtări</h2>
+				<p class="muted">Articolele purtate cel mai des față de preț — investighează ce funcționează.</p>
+				<ul class="item-list" th:if="${not #lists.isEmpty(mostCostEffective)}">
+					<li th:each="item : ${mostCostEffective}">
+						<a th:href="@{/wardrobe/{id}(id=${item.id})}" th:text="${item.name}">Articol</a>
+						<span th:text="${#numbers.formatDecimal(item.costPerWear, 1, 2, 'COMMA')} + ' RON / purtare'">0 RON</span>
+					</li>
+				</ul>
+				<p class="muted" th:if="${#lists.isEmpty(mostCostEffective)}">Înregistrează prima purtare pentru a vedea clasamentul.</p>
+			</section>
+
+			<section class="card">
+				<h2>Cel mai puțin utilizate</h2>
+				<p class="muted">Articolele cu cele mai puține purtări — candidați la „nu mai cumpăra la fel”.</p>
+				<ul class="item-list" th:if="${not #lists.isEmpty(leastUsed)}">
+					<li th:each="item : ${leastUsed}">
+						<a th:href="@{/wardrobe/{id}(id=${item.id})}" th:text="${item.name}">Articol</a>
+						<span th:text="${item.wearCount} + ' purtări · ' + ${#numbers.formatDecimal(item.costPerWear, 1, 2, 'COMMA')} + ' RON'">0</span>
+					</li>
+				</ul>
+				<p class="muted" th:if="${#lists.isEmpty(leastUsed)}">Garderoba este goală.</p>
+			</section>
+		</div>
+	</main>
+</body>
+</html>

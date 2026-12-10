@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Buget — FashionWise</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<nav th:replace="~{fragments/layout :: navbar('budget')}"></nav>
+
+	<main class="container">
+		<div th:replace="~{fragments/layout :: flash}"></div>
+
+		<header class="page-header">
+			<h1>Buget vestimentar</h1>
+			<p class="muted">Setează o limită de cheltuieli pentru lună și urmărește cât mai ai disponibil.</p>
+		</header>
+
+		<section class="card">
+			<h2 id="period-title">
+				Perioada: <span th:text="${periodLabel}">lună</span>
+			</h2>
+
+			<div th:if="${summary.hasBudget}">
+				<div class="budget-numbers">
+					<div class="budget-number">
+						<span class="card-label">Limită</span>
+						<strong th:text="${#numbers.formatDecimal(summary.limit, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+					</div>
+					<div class="budget-number">
+						<span class="card-label">Cheltuit</span>
+						<strong th:text="${#numbers.formatDecimal(summary.spent, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+					</div>
+					<div class="budget-number">
+						<span class="card-label" th:text="${summary.exceeded ? 'Depășire' : 'Ramas disponibil'}">Ramas</span>
+						<strong th:text="${#numbers.formatDecimal(summary.remaining, 1, 2, 'COMMA')} + ' RON'">0 RON</strong>
+					</div>
+				</div>
+
+				<div class="progress" role="progressbar"
+					th:attr="aria-valuenow=${summary.percentUsed}, aria-valuemin=0, aria-valuemax=100">
+					<div class="progress-fill"
+						th:classappend="${summary.exceeded ? 'danger' : (summary.percentUsed >= 80 ? 'warn' : '')}"
+						th:style="'width:' + ${summary.percentUsed > 100 ? 100 : summary.percentUsed} + '%'"></div>
+				</div>
+				<p class="muted" th:text="${summary.percentUsed} + '% din buget consumat'">0%</p>
+
+				<div class="alert alert-error" th:if="${summary.exceeded}">
+					 Ai depășit bugetul pentru această lună. Ia în calcul mai multe purtări ale articolelor existente înainte de o nouă achiziție.
+				</div>
+				<div class="alert alert-warn" th:if="${not summary.exceeded and summary.percentUsed >= 80}">
+					Ai consumat peste 80% din buget — mai ai foarte puțin disponibil în această lună.
+				</div>
+			</div>
+
+			<div class="alert" th:if="${not summary.hasBudget}">
+				Nu ai stabilit încă un buget pentru această perioadă. Completează formularul de mai jos.
+			</div>
+		</section>
+
+		<section class="card form-card">
+			<h2>Setează buget</h2>
+			<form method="post" th:action="@{/budget}" th:object="${budgetForm}" class="filters-form">
+				<label class="field">
+					<span>An *</span>
+					<input type="number" th:field="*{year}" min="2000" max="2100">
+					<small class="field-error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></small>
+				</label>
+				<label class="field">
+					<span>Lună *</span>
+					<select th:field="*{month}">
+						<option th:each="i : ${#numbers.sequence(1, 12)}" th:value="${i}"
+							th:text="${monthNames[i - 1]}">Lună</option>
+					</select>
+					<small class="field-error" th:if="${#fields.hasErrors('month')}" th:errors="*{month}"></small>
+				</label>
+				<label class="field">
+					<span>Limită (RON) *</span>
+					<input type="number" step="0.01" min="0" th:field="*{amountLimit}" placeholder="ex. 500.00">
+					<small class="field-error" th:if="${#fields.hasErrors('amountLimit')}" th:errors="*{amountLimit}"></small>
+				</label>
+				<div class="field">
+					<button type="submit" class="btn btn-primary">Salvează bugetul</button>
+				</div>
+			</form>
+		</section>
+	</main>
+</body>
+</html>
