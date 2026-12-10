@@ -227,7 +227,7 @@ sequenceDiagram
 ---
 
 ## Convenții de dezvoltare
-Planul complet de dezvoltare este detaliat în [**`sprints.md`**](./sprints.md) (7 sprint-uri, toate implementate) și respectă:
+Planul complet de dezvoltare este detaliat în [**`sprints.md`**](./sprints.md) (7 sprint-uri, toate implementate), iar documentația de prezentare (rolul fiecărui fișier, Javadoc și punctele de analiză) în [**`documentatie-proiect.md`**](./documentatie-proiect.md). Acestea respectă:
 - **YAGNI:** doar funcționalitățile necesare cerințelor și demo-ului, fără supraproiectare.
 - **Javadoc:** clasele și metodele publice sunt documentate (`./mvnw javadoc:javadoc` se generează fără erori), inclusiv `package-info` pentru fiecare pachet.
 - **Testare:** 84 de teste automate — unitare (JUnit 5 + Mockito), de persistență (H2), web (MockMvc) și integrare API (MockRestServiceServer) — rulate cu `./mvnw test`.
