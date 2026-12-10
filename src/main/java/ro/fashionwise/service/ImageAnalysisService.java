@@ -15,23 +15,24 @@ import tools.jackson.databind.json.JsonMapper;
  * de parsare sau lipsă de răspuns conduce la un rezultat gol
  * ({@link ImageAnalysisResult#unavailable()}), niciodată la excepție propagată în UI.</p>
  *
- * <p>Decizie YAGNI: nu se folosesc embeddings sau computer vision local — Gemini extrage
- * atributele, iar compararea cu garderoba se face transparent în {@link SimilarityService}.</p>
+ * <p>Decizie YAGNI: nu se folosesc embeddings sau computer vision local — clientul AI activ
+ * (Gemini sau GLM prin OpenCode) extrage atributele, iar compararea cu garderoba se face
+ * transparent în {@link SimilarityService}.</p>
  */
 @Service
 public class ImageAnalysisService {
 
-	private final GeminiService geminiService;
+	private final AiClient aiClient;
 
 	private static final JsonMapper jsonMapper = JsonMapper.builder().build();
 
 	/**
-	 * Creează serviciul cu clientul Gemini.
+	 * Creează serviciul cu clientul AI activ.
 	 *
-	 * @param geminiService clientul Google Gemini (multimodal)
+	 * @param aiClient clientul AI (Gemini sau OpenCode/GLM — ambele multimodale)
 	 */
-	public ImageAnalysisService(GeminiService geminiService) {
-		this.geminiService = geminiService;
+	public ImageAnalysisService(AiClient aiClient) {
+		this.aiClient = aiClient;
 	}
 
 	/**
@@ -40,7 +41,7 @@ public class ImageAnalysisService {
 	 * @return {@code true} dacă analiza de imagini poate rula
 	 */
 	public boolean isConfigured() {
-		return geminiService.isConfigured();
+		return aiClient.isConfigured();
 	}
 
 	/**
@@ -64,7 +65,7 @@ public class ImageAnalysisService {
 	 *         interpretat, rezultatul gol ({@code aiGenerated = false})
 	 */
 	public ImageAnalysisResult analyze(byte[] imageBytes, String mimeType) {
-		return geminiService.tryAnalyzeClothingImage(imageBytes, mimeType, ANALYSIS_PROMPT)
+		return aiClient.tryAnalyzeClothingImage(imageBytes, mimeType, ANALYSIS_PROMPT)
 			.map(ImageAnalysisService::parse)
 			.orElseGet(ImageAnalysisResult::unavailable);
 	}

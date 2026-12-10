@@ -22,7 +22,7 @@ import ro.fashionwise.dto.ImageAnalysisResult;
 class ImageAnalysisServiceTest {
 
 	@Mock
-	private GeminiService geminiService;
+	private AiClient aiClient;
 
 	@InjectMocks
 	private ImageAnalysisService service;
@@ -61,7 +61,7 @@ class ImageAnalysisServiceTest {
 
 	@Test
 	void analyzeUsesUnavailableWhenAiMissing() {
-		when(geminiService.tryAnalyzeClothingImage(any(), anyString(), anyString()))
+		when(aiClient.tryAnalyzeClothingImage(any(), anyString(), anyString()))
 			.thenReturn(Optional.empty());
 
 		ImageAnalysisResult result = service.analyze(new byte[] { 1 }, "image/png");
@@ -73,11 +73,11 @@ class ImageAnalysisServiceTest {
 	@Test
 	void analyzeSendsPromptRequestingJson() {
 		byte[] image = new byte[] { 1, 2, 3 };
-		when(geminiService.tryAnalyzeClothingImage(any(), anyString(), anyString()))
+		when(aiClient.tryAnalyzeClothingImage(any(), anyString(), anyString()))
 			.thenReturn(Optional.empty());
 
 		service.analyze(image, "image/jpeg");
 
-		verify(geminiService).tryAnalyzeClothingImage(image, "image/jpeg", ImageAnalysisService.ANALYSIS_PROMPT);
+		verify(aiClient).tryAnalyzeClothingImage(image, "image/jpeg", ImageAnalysisService.ANALYSIS_PROMPT);
 	}
 }

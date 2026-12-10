@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
@@ -15,16 +16,16 @@ import org.springframework.web.client.RestClientResponseException;
 import ro.fashionwise.config.GeminiProperties;
 
 /**
- * Client REST pentru Google Gemini API (generare text și analiză de imagini).
+ * Client REST pentru Google Gemini API (generare text și analiză de imagini),
+ * implementare {@link AiClient} activă implicit ({@code fashionwise.ai.provider=gemini}).
  *
  * <p>Metodele {@code try*} returnează {@link Optional#empty()} pentru orice fel de
  * problemă (cheie lipsă, eroare HTTP, timeout, rețea) — apelantul decide dacă afișează
- * mesaj sau folosește un fallback. Metodele „prietenoase”
- * ({@link #generateRecommendation(String)}, {@link #analyzeClothingImage(byte[], String, String)})
- * transformă acelea cazuri în mesaje clare, afișabile direct în interfață.</p>
+ * mesaj sau folosește un fallback.</p>
  */
 @Service
-public class GeminiService {
+@ConditionalOnProperty(name = "fashionwise.ai.provider", havingValue = "gemini", matchIfMissing = true)
+public class GeminiService implements AiClient {
 
 	/**
 	 * Timeout de conectare la API.
@@ -75,6 +76,7 @@ public class GeminiService {
 	 *
 	 * @return {@code true} dacă există o cheie API configurată
 	 */
+	@Override
 	public boolean isConfigured() {
 		return properties.isConfigured();
 	}
@@ -85,23 +87,12 @@ public class GeminiService {
 	 * @param prompt promptul complet trimis modelului
 	 * @return textul generat de model sau {@link Optional#empty()} la eroare
 	 */
+	@Override
 	public Optional<String> tryGenerate(String prompt) {
 		if (!isConfigured()) {
 			return Optional.empty();
 		}
 		return tryCall(Map.of("contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))));
-	}
-
-	/**
-	 * Generează o recomandare text, transformând erorile în mesaje prietenoase.
-	 *
-	 * @param prompt promptul complet trimis modelului
-	 * @return textul generat sau un mesaj descriptiv al problemei apărute
-	 */
-	public String generateRecommendation(String prompt) {
-		return tryGenerate(prompt)
-			.orElseGet(() -> "Google Gemini API nu este disponibil acum (neconfigurat sau erori de rețea). "
-				+ "Recomandarea se bazează pe regulile locale ale aplicației.");
 	}
 
 	/**
@@ -112,6 +103,7 @@ public class GeminiService {
 	 * @param prompt     instrucțiunea pentru model (ce să extragă din imagine)
 	 * @return textul generat (de regulă JSON structurat) sau {@link Optional#empty()} la eroare
 	 */
+	@Override
 	public Optional<String> tryAnalyzeClothingImage(byte[] imageBytes, String mimeType, String prompt) {
 		if (!isConfigured()) {
 			return Optional.empty();
@@ -132,17 +124,13 @@ public class GeminiService {
 	}
 
 	/**
-	 * Analizează o imagine, transformând erorile în mesaje prietenoase.
+	 * Numele afișabil al providerului.
 	 *
-	 * @param imageBytes conținutul binar al imaginii
-	 * @param mimeType   tipul MIME al imaginii
-	 * @param prompt     instrucțiunea pentru model
-	 * @return textul generat sau un mesaj descriptiv al problemei apărute
+	 * @return „Google Gemini”
 	 */
-	public String analyzeClothingImage(byte[] imageBytes, String mimeType, String prompt) {
-		return tryAnalyzeClothingImage(imageBytes, mimeType, prompt)
-			.orElseGet(() -> "Google Gemini API nu este disponibil acum (neconfigurat sau erori de rețea). "
-				+ "Analiza imaginii nu a putut fi realizată.");
+	@Override
+	public String displayName() {
+		return "Google Gemini";
 	}
 
 	private Optional<String> tryCall(Map<String, Object> body) {

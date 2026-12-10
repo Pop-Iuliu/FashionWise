@@ -16,7 +16,7 @@ import ro.fashionwise.model.ClothingItem;
  *
  * <p>Construieste contextul real din aplicație (bugetul rămas luna curentă, câte articole
  * din aceeași categorie deține utilizatorul, câte dintre ele sunt rar purtate), îl trimite
- * către Google Gemini prin {@link GeminiService} și, dacă AI-ul nu este disponibil,
+ * către clientul AI activ ({@link AiClient}) și, dacă AI-ul nu este disponibil,
  * folosește un fallback deterministic pe reguli simple (buget + număr de articole similare)
  * — astfel demo-ul și fluxul utilizatorului nu se blochează niciodată.</p>
  */
@@ -28,20 +28,20 @@ public class PurchaseAdvisorService {
 	 */
 	private static final long SAME_CATEGORY_SATURATION = 3;
 
-	private final GeminiService geminiService;
+	private final AiClient aiClient;
 	private final BudgetService budgetService;
 	private final ClothingItemService clothingItemService;
 
 	/**
 	 * Creează serviciul cu dependențele sale.
 	 *
-	 * @param geminiService        clientul Google Gemini
+	 * @param aiClient             clientul AI activ (Gemini sau OpenCode/GLM)
 	 * @param budgetService        serviciul de buget (bugetul rămas luna curentă)
 	 * @param clothingItemService  serviciul garderobei (articolele utilizatorului)
 	 */
-	public PurchaseAdvisorService(GeminiService geminiService, BudgetService budgetService,
+	public PurchaseAdvisorService(AiClient aiClient, BudgetService budgetService,
 		ClothingItemService clothingItemService) {
-		this.geminiService = geminiService;
+		this.aiClient = aiClient;
 		this.budgetService = budgetService;
 		this.clothingItemService = clothingItemService;
 	}
@@ -71,9 +71,9 @@ public class PurchaseAdvisorService {
 		BudgetSummary summary = budgetService.getSummary(now.getYear(), now.getMonthValue());
 		BigDecimal remaining = summary.hasBudget() ? summary.remaining() : null;
 
-		return geminiService.tryGenerate(buildPrompt(request, remaining, sameCategory, rarelyWorn))
+		return aiClient.tryGenerate(buildPrompt(request, remaining, sameCategory, rarelyWorn))
 			.map(text -> new PurchaseAdviceResponse(
-				extractVerdict(text), text, remaining, request.estimatedPrice(), sameCategory, rarelyWorn, "gemini"))
+				extractVerdict(text), text, remaining, request.estimatedPrice(), sameCategory, rarelyWorn, "ai"))
 			.orElseGet(() -> fallbackAdvice(request, remaining, sameCategory, rarelyWorn));
 	}
 

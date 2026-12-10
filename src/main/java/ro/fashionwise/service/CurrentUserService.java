@@ -1,6 +1,7 @@
 package ro.fashionwise.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ro.fashionwise.model.User;
 import ro.fashionwise.repository.UserRepository;
@@ -35,13 +36,16 @@ public class CurrentUserService {
 	/**
 	 * Returnează utilizatorul implicit, creându-l la prima apelare dacă nu există.
 	 *
-	 * <p>Crearea este {@code @Transactional} pentru ca atât citirea, cât și eventuala
-	 * inserare să se petreacă în aceeași tranzacție.</p>
+	 * <p>Garantările la concurență: metoda este {@code synchronized} (două cereri simultane
+	 * la prima pornire nu pot crea utilizatorul de două ori), iar insertul se face într-o
+	 * tranzacție proprie {@code REQUIRES_NEW} — comiterea are loc imediat, înainte de
+	 * revenirea metodei, astfel încât cererile care așteaptă la monitor găsesc rândul
+	 * deja comis (evită și coliziunea cu {@code DemoDataLoader} la pornire).</p>
 	 *
 	 * @return utilizatorul implicit garantat persistent
 	 */
-	@Transactional
-	public User getCurrentUser() {
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public synchronized User getCurrentUser() {
 		return userRepository.findByEmail(DEFAULT_USER_EMAIL)
 			.orElseGet(() -> userRepository.save(new User("Elena Pop", DEFAULT_USER_EMAIL)));
 	}

@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * @param estimatedPrice           prețul estimat al achiziției evaluate
  * @param itemsInSameCategory      câte articole din aceeași categorie are deja în garderobă
  * @param rarelyWornInSameCategory câte dintre articolele din aceeași categorie sunt rar purtate
- * @param source                   sursa răspunsului: {@code gemini} sau {@code fallback}
+ * @param source                   sursa răspunsului: {@code ai} sau {@code fallback}
  */
 public record PurchaseAdviceResponse(
 	String verdict,

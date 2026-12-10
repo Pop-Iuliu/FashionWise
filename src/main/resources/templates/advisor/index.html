@@ -64,7 +64,7 @@
 				<span class="verdict-badge"
 					th:classappend="${v == 'EVITĂ'} ? 'danger' : (${v == 'RECOMANDAT'} ? 'success' : 'warn')"
 					th:text="${v}">ANALIZEAZĂ</span>
-				<span class="muted" th:text="'sursa: ' + ${advice.source == 'gemini' ? 'Google Gemini AI' : 'reguli locale (fallback)'}">sursa</span>
+				<span class="muted" th:text="'sursa: ' + ${advice.source == 'ai' ? 'AI generativ' : 'reguli locale (fallback)'}">sursa</span>
 			</div>
 
 			<p class="explanation" th:text="${advice.explanation}">explicație</p>

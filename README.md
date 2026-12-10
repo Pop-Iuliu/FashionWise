@@ -27,8 +27,27 @@ Multe persoane cumpără articole vestimentare fără a evalua suficient utilita
 - **Backend:** Java 21 + Spring Boot 4.2.0 (Maven Wrapper `./mvnw`)
 - **Frontend:** Thymeleaf + HTML5 / CSS3 (fără librării JS externe)
 - **Bază de date:** MySQL 8.4 (prin Docker Compose) + H2 pentru teste automate și rulare locală rapidă
-- **AI API:** Google Gemini API (`gemini-2.5-flash` — multimodal text + imagini)
+- **AI API:** Google Gemini API (`gemini-2.5-flash`) **sau** inferență OpenCode (`glm-5.3-flash`, endpoint compatibil OpenAI) — selectabile prin `fashionwise.ai.provider`
 - **Versionare:** Git & GitHub
+
+---
+
+## AI: două providere, aceeași interfață
+
+Clientul AI activ se alege prin `fashionwise.ai.provider` (sau variabila `AI_PROVIDER` din `.env`):
+
+| Provider | Valoare | Model implicit | Cheie (în `.env`) | Suport imagini |
+|---|---|---|---|---|
+| **Google Gemini** (implicit) | `gemini` | `gemini-2.5-flash` | `GEMINI_API_KEY` | ✔ |
+| **OpenCode** | `opencode` | `glm-5.3-flash` | `OPENCODE_API_KEY` | ✔ (multimodal) |
+
+Ambele implementează interfața `AiClient` — restul aplicației (consultant, analiză imagini) nu știe ce provider rulează. Când AI-ul nu e configurat sau eșuează, consultantul cade automat pe reguli locale deterministe.
+
+```bash
+# comută pe OpenCode / GLM-5.3-Flash
+AI_PROVIDER=opencode
+OPENCODE_API_KEY=cheia_ta_din_console.opencode.ai
+```
 
 ---
 
@@ -40,7 +59,8 @@ flowchart LR
     Web --> Services["Business Services<br/>Wardrobe / Wear / Budget<br/>Statistics / Advisor / Similarity"]
     Services --> Repos["Spring Data JPA<br/>Repositories"]
     Services --> Storage[("Stocare locală imagini<br/>uploads/")]
-    Services -->|REST / JSON + Base64| Gemini["Google Gemini API<br/>Text & Vision"]
+    Services -->|provider: gemini| Gemini["Google Gemini API<br/>Text & Vision"]
+    Services -->|provider: opencode| OCode["OpenCode Inference<br/>GLM-5.3-Flash (OpenAI-compatible)"]
     Repos --> DB[("MySQL 8.4<br/>Docker")]
 ```
 
@@ -179,18 +199,18 @@ sequenceDiagram
 ├── docker-compose.yml                         # Container MySQL 8.4 local
 ├── pom.xml                                    # Configurație Maven (Spring Boot 4.2.0, Java 21, plugin Javadoc)
 ├── sprints.md                                 # Plan detaliat pe 7 sprint-uri (YAGNI, Javadoc, Testare)
-├── .env.example                               # Exemplu variabile de mediu (DB + GEMINI_API_KEY)
+├── .env.example                               # Exemplu variabile de mediu (DB, GEMINI_API_KEY, OPENCODE_API_KEY, AI_PROVIDER)
 └── src
     ├── main
     │   ├── java/ro/fashionwise
     │   │   ├── FashionWiseApplication.java    # Punct de intrare Spring Boot
-    │   │   ├── config/                        # Configurări (GeminiProperties, WebConfig, DemoDataLoader)
+    │   │   ├── config/                        # Configurări (GeminiProperties, OpenCodeProperties, WebConfig, DemoDataLoader)
     │   │   ├── controller/                    # Controllere Spring MVC (Home, Wardrobe, Budget, Statistics, Advisor)
     │   │   ├── dto/                           # Formulare (mutabile, validări Jakarta) + DTO-uri statistici/AI
     │   │   ├── exception/                     # ResourceNotFoundException + GlobalExceptionHandler (404/500)
     │   │   ├── model/                         # Entități JPA (User, ClothingItem, Purchase, WearRecord, Budget)
     │   │   ├── repository/                    # Interfețe Spring Data JPA (+ interogări agregate)
-    │   │   ├── service/                       # Business: garderobă, purtări, buget, statistici, imagini, Gemini, advisor, similaritate
+    │   │   ├── service/                       # Business: garderobă, purtări, buget, statistici, imagini, AiClient (Gemini / OpenCode-GLM), advisor, similaritate
     │   │   └── util/                          # Utilitare (etichete perioade în română)
     │   └── resources
     │       ├── application.properties         # Configurație implicită (MySQL + Gemini + upload)
@@ -217,7 +237,9 @@ Planul complet de dezvoltare este detaliat în [**`sprints.md`**](./sprints.md) 
 ### 1. Configurare variabile de mediu
 ```bash
 cp .env.example .env
-# Opțional: adaugă GEMINI_API_KEY din https://aistudio.google.com/apikey
+# Alege providerul AI (AI_PROVIDER=gemini sau opencode) și scrie cheia aferentă:
+#  - GEMINI_API_KEY: https://aistudio.google.com/apikey
+#  - OPENCODE_API_KEY: https://opencode.ai/console
 ```
 
 ### 2. Pornire bază de date (MySQL în Docker)

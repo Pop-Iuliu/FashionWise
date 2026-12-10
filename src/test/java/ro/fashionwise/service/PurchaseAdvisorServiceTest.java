@@ -33,7 +33,7 @@ import ro.fashionwise.model.WearRecord;
 class PurchaseAdvisorServiceTest {
 
 	@Mock
-	private GeminiService geminiService;
+	private AiClient aiClient;
 
 	@Mock
 	private BudgetService budgetService;
@@ -113,12 +113,12 @@ class PurchaseAdvisorServiceTest {
 	void geminiResponseIsPreferredWhenAvailable() {
 		when(clothingItemService.findAllForCurrentUser()).thenReturn(List.of());
 		when(budgetService.getSummary(anyInt(), anyInt())).thenReturn(summary("420.00"));
-		when(geminiService.tryGenerate(any())).thenReturn(Optional.of("VERDICT: RECOMANDAT\n1. Context bun"));
+		when(aiClient.tryGenerate(any())).thenReturn(Optional.of("VERDICT: RECOMANDAT\n1. Context bun"));
 
 		PurchaseAdviceResponse advice = service.evaluate(
 			new PurchaseAdviceRequest("Rochie", "Rochii", new BigDecimal("100"), null, null, null));
 
-		assertThat(advice.source()).isEqualTo("gemini");
+		assertThat(advice.source()).isEqualTo("ai");
 		assertThat(advice.verdict()).isEqualTo("RECOMANDAT");
 		assertThat(advice.explanation()).contains("Context bun");
 	}
@@ -128,13 +128,13 @@ class PurchaseAdvisorServiceTest {
 		when(clothingItemService.findAllForCurrentUser())
 			.thenReturn(List.of(item("Pantaloni", 5), item("Pantaloni", 0)));
 		when(budgetService.getSummary(anyInt(), anyInt())).thenReturn(summary("420.00"));
-		when(geminiService.tryGenerate(any())).thenReturn(Optional.empty());
+		when(aiClient.tryGenerate(any())).thenReturn(Optional.empty());
 
 		service.evaluate(new PurchaseAdviceRequest("Blugi slim", "Pantaloni", new BigDecimal("320"),
 			"Negru", "Casual", null));
 
 		ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
-		verify(geminiService).tryGenerate(promptCaptor.capture());
+		verify(aiClient).tryGenerate(promptCaptor.capture());
 		String prompt = promptCaptor.getValue();
 		assertThat(prompt)
 			.contains("Blugi slim")

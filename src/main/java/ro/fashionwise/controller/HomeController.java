@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import ro.fashionwise.repository.ClothingItemRepository;
 import ro.fashionwise.repository.PurchaseRepository;
 import ro.fashionwise.repository.WearRecordRepository;
+import ro.fashionwise.service.AiClient;
 import ro.fashionwise.service.BudgetService;
-import ro.fashionwise.service.GeminiService;
 
 /**
  * Controller pentru pagina principală (Dashboard): oferă o imagine de ansamblu
@@ -23,7 +23,7 @@ public class HomeController {
 	private final PurchaseRepository purchaseRepository;
 	private final WearRecordRepository wearRecordRepository;
 	private final BudgetService budgetService;
-	private final GeminiService geminiService;
+	private final AiClient aiClient;
 
 	/**
 	 * Creează controller-ul cu dependențele sale.
@@ -32,15 +32,15 @@ public class HomeController {
 	 * @param purchaseRepository     repository-ul pentru achiziții (sume cheltuite)
 	 * @param wearRecordRepository   repository-ul pentru purtări (numărătoare)
 	 * @param budgetService          serviciul de buget (rezumatul lunii curente)
-	 * @param geminiService          serviciul AI (status configurare)
+	 * @param aiClient               clientul AI activ (status configurare)
 	 */
 	public HomeController(ClothingItemRepository clothingItemRepository, PurchaseRepository purchaseRepository,
-		WearRecordRepository wearRecordRepository, BudgetService budgetService, GeminiService geminiService) {
+		WearRecordRepository wearRecordRepository, BudgetService budgetService, AiClient aiClient) {
 		this.clothingItemRepository = clothingItemRepository;
 		this.purchaseRepository = purchaseRepository;
 		this.wearRecordRepository = wearRecordRepository;
 		this.budgetService = budgetService;
-		this.geminiService = geminiService;
+		this.aiClient = aiClient;
 	}
 
 	/**
@@ -64,7 +64,8 @@ public class HomeController {
 		model.addAttribute("totalSpent", totalSpent);
 		model.addAttribute("monthlySpent", monthlySpent);
 		model.addAttribute("budgetSummary", budgetService.getSummary(currentMonth.getYear(), currentMonth.getMonthValue()));
-		model.addAttribute("aiConfigured", geminiService.isConfigured());
+		model.addAttribute("aiProvider", aiClient.displayName());
+		model.addAttribute("aiConfigured", aiClient.isConfigured());
 		return "index";
 	}
 }

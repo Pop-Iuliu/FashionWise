@@ -43,7 +43,7 @@
 				<strong class="card-value"><span th:text="${#numbers.formatDecimal(totalSpent, 1, 2, 'COMMA')}">0.00</span> RON</strong>
 			</article>
 			<article class="card">
-				<span class="card-label">Google Gemini AI</span>
+				<span class="card-label">AI asistent <span class="muted" th:text="'(' + ${aiProvider} + ')'"></span></span>
 				<strong class="card-value" th:text="${aiConfigured} ? 'Conectat' : 'Neconfigurat'">Neconfigurat</strong>
 			</article>
 		</section>
