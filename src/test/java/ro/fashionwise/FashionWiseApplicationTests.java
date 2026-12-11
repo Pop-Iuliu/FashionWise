@@ -43,7 +43,9 @@ class FashionWiseApplicationTests {
 	@Test
 	@Transactional
 	void savesClothingItemAndCalculatesCostPerWear() {
-		User user = userRepository.save(new User("Elena", "elena@fashionwise.ro"));
+		// email unic — utilizatorul implicit (elena@fashionwise.ro) este creat și comis
+		// de CurrentUserService, deci testul nu trebuie să intre în coliziune cu el
+		User user = userRepository.save(new User("Elena Test", "elena-test@fashionwise.ro"));
 
 		ClothingItem item = new ClothingItem();
 		item.setName("Blugi clasici");
