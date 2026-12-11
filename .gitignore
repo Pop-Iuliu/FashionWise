@@ -36,3 +36,7 @@ build/
 .env
 uploads/
 data/
+
+# script local cu cheia API — interzis la versionare (doar local, doar trimis direct)
+porneste-fashionwise.bat
+*.local.bat
