@@ -281,6 +281,20 @@ La fiecare push/PR pe `main`, workflow-ul [`ci.yml`](./.github/workflows/ci.yml)
 
 ---
 
+## Rulare pe Windows (pachet de trimis cuiva)
+
+Pentru un calculator Windows fără Java instalat:
+1. Instalează Java 21: `winget install EclipseAdoptium.Temurin.21.JDK`
+2. **Dublu-click pe `start-windows.bat`** → pornește cu baza H2 locală + date demo
+3. Deschide **http://localhost:8080**
+
+Ghid pas cu pas pentru destinatar: [`README-WINDOWS.md`](./README-WINDOWS.md).
+Cheia AI se pune în `.env` (nu se versionază în Git — trimite-o separat sau prin pachetul zip).
+
+---
+
+---
+
 ## Scenariul demo (5–7 minute)
 1. **Dashboard** (`/`) — imagine de ansamblu: articole, purtări, cheltuieli, buget curent, status Gemini AI.
 2. **Garderobă** (`/wardrobe`) — adăugare articol cu poză → „+1 purtare” → scăderea Cost Per Wear → filtru „Doar rar purtate”.
