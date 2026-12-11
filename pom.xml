@@ -103,7 +103,9 @@
 					<docencoding>UTF-8</docencoding>
 					<charset>UTF-8</charset>
 					<encoding>UTF-8</encoding>
-					<locale>ro</locale>
+					<!-- doclint verifică sintaxa Javadoc (referințe @param/@link corecte),
+					     dar nu mai cere comentarii pe fiecare membru (constructori gol etc.) -->
+					<doclint>all,-missing</doclint>
 					<failOnWarnings>false</failOnWarnings>
 					<failOnError>true</failOnError>
 					<quiet>true</quiet>

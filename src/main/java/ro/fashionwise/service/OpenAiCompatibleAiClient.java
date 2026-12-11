@@ -44,7 +44,7 @@ public abstract class OpenAiCompatibleAiClient implements AiClient {
 	 * @param apiKey      cheia API (poate fi goală — atunci {@link #isConfigured()} e {@code false})
 	 * @param chatModel   modelul folosit pentru generarea de text
 	 * @param visionModel modelul folosit pentru analiza imaginilor; {@code null} = același cu chatModel
-	 * @param baseUrl     baza URL a endpoint-ului (fără calea de chat completions)
+	 * @param restClient  clientul REST construit cu {@link #buildRestClient(String)} pe baza URL-ului providerului
 	 */
 	protected OpenAiCompatibleAiClient(String apiKey, String chatModel, String visionModel, RestClient restClient) {
 		this.apiKey = apiKey;
