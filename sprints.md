@@ -339,11 +339,11 @@ Finisarea aplicației la nivel de prezentare: date demo preîncărcate realist, 
    - Adaugă `maven-javadoc-plugin` în `pom.xml`.
    - Adaugă `package-info.java` în pachetele principale (`model`, `repository`, `service`, `controller`, `config`).
    - Rulează `./mvnw javadoc:javadoc` și rezolvă toate erorile/avertismentele de sintaxă Javadoc.
-5. **Scenariu de Demo Final (5–7 minute):**
+5. **Scenariul de Demo Final (5–7 minute):**
    - **Minutul 0–1:** Prezentare Dashboard (`/`) cu datele din profilul `demo` (articole, purtări, cheltuieli, buget curent, status Gemini AI).
    - **Minutul 1–2:** Garderobă (`/wardrobe`) — adăugare articol nou cu imagine, înregistrare `+1 purtare`, vizualizare scădere Cost Per Wear și filtru „Articole rar purtate”.
    - **Minutul 2–3:** Buget (`/budget`) & Statistici (`/stats`) — bară de progres, depășire buget, cheltuieli lunare/anuale și pe categorii.
-   - **Minutul 3–5:** Consultant AI (`/advisor`) & Analiză Imagine (`/advisor/image`) — încărcare poză articol vestimentar → detectare tip/culoare/stil cu Gemini Vision → afișare articole similare din garderobă → recomandare personalizată înainte de cumpărare.
+   - **Minutul 3–5:** Consultant AI (`/advisor`) & Analiză Imagine (`/advisor/image`) — încărcare poză articol vestimentar → detectare tip/culoare/stil cu AI multimodal → afișare articole similare din garderobă → recomandare personalizată înainte de cumpărare.
    - **Minutul 5–6:** Arătare scurtă a suitei de teste (`./mvnw test`) și a documentației generate (`./mvnw javadoc:javadoc`).
 
 ### Testare

@@ -1,5 +1,8 @@
 # FashionWise — Asistent inteligent pentru cumpărături vestimentare
 
+[![CI — teste + Javadoc](https://github.com/Pop-Iuliu/FashionWise/actions/workflows/ci.yml/badge.svg)](https://github.com/Pop-Iuliu/FashionWise/actions/workflows/ci.yml)
+[📘 Javadoc publicat (GitHub Pages)](https://pop-iuliu.github.io/FashionWise/)
+
 **Status:** Demo Ready (toate cele 7 sprint-uri implementate)
 
 ## Descrierea proiectului
@@ -269,9 +272,12 @@ Aplicația va fi disponibilă la `http://localhost:8080`.
 
 ### 4. Rulare teste & documentație
 ```bash
-./mvnw test            # 84 de teste automate
+./mvnw test            # 94 de teste automate
 ./mvnw javadoc:javadoc # documentația Javadoc în target/reports/apidocs
 ```
+
+### 5. CI automat (GitHub Actions)
+La fiecare push/PR pe `main`, workflow-ul [`ci.yml`](./.github/workflows/ci.yml) rulează automat testele și publică Javadoc-ul la **https://pop-iuliu.github.io/FashionWise/** (GitHub Pages).
 
 ---
 
