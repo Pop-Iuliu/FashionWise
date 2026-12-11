@@ -34,10 +34,12 @@ jobs:
           cache: maven
 
       - name: Rulează testele (94)
-        run: ./mvnw -B test
+        # pe runner se folosește Maven-ul preinstalat (mvn), nu ./mvnw,
+        # pentru că wget-ul wrapper-ului pică intermitent pe runner-ele GitHub
+        run: mvn -B test
 
       - name: Generează Javadoc
-        run: ./mvnw -B javadoc:javadoc
+        run: mvn -B javadoc:javadoc
 
       - name: Configurare GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
